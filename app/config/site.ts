@@ -76,7 +76,7 @@ export const BIOGRAPHY: Biography = [
     type: "presentation",
     texte: [
       "'jour, je suis un élève de première au lycée Louis Bascan. J'ai choisi comme spé STI2D, mais hors de l'ingénerie, j'aime faire des CTFs comme HackTonLycée, Root-Me, PortSwigger, etc...",
-      "Pour HackTonLycée, j'ai finit l'édition de 2025 en 53ème place (dégouté car il fallait être dans le top 50 pour l'épreuve suivante) et pour 2026, je suis actuellement 2ème (il n'est pas encore finit)", 
+      "Pour HackTonLycée, j'ai finit l'édition de 2025 en 53ème place (dégouté car il fallait être dans le top 50 pour l'épreuve suivante) et pour 2026, j'ai réussi à finir 2eme pour la première épreuve, et je suis toujours en attente de résultats pour la deuxième", 
       "J'ai pas d'idées d'autres trucs à rajouter, donc pour l'instant, ce sera vide", 
     ],
   },
