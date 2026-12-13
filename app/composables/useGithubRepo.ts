@@ -38,34 +38,3 @@ export function languageColor(lang: string | null): string {
   return LANGUAGE_COLORS[lang] ?? "#8b8b8b"
 }
 
-/** Extrait "owner/repo" depuis une URL GitHub ou un slug déjà propre. */
-function parseRepoSlug(input: string): string | null {
-  const trimmed = input.trim()
-  const urlMatch = trimmed.match(/github\.com\/([^/]+)\/([^/#?]+)/i)
-  if (urlMatch) {
-    return `${urlMatch[1]}/${urlMatch[2].replace(/\.git$/, "")}`
-  }
-  const slugMatch = trimmed.match(/^([\w.-]+)\/([\w.-]+)$/)
-  if (slugMatch) return trimmed
-  return null
-}
-
-export async function fetchGithubRepo(input: string): Promise<GithubRepoInfo> {
-  const slug = parseRepoSlug(input)
-  if (!slug) throw new Error("Lien de repo invalide")
-
-  const data = await $fetch<any>(`https://api.github.com/repos/${slug}`)
-
-  return {
-    name: data.name,
-    fullName: data.full_name,
-    description: data.description,
-    stars: data.stargazers_count,
-    forks: data.forks_count,
-    language: data.language,
-    updatedAt: data.pushed_at ?? data.updated_at,
-    url: data.html_url,
-    pages: data.has_pages,
-    hostedUrl: data.homepage,
-  }
-}

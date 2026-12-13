@@ -18,8 +18,13 @@ const goTo = (i: number) => sectionRefs.value[i]?.scrollIntoView({ behavior: "sm
 const previous = () => { if (activeIndex.value > 0) goTo(activeIndex.value - 1) }
 const next = () => { if (activeIndex.value < sections.length - 1) goTo(activeIndex.value + 1) }
 
+// Liquid (effet WebGL) désactivé sur écran tactile (pointeur principal "coarse") : trop lourd et source de bugs d'affichage
+const isTouch = ref(false)
+
 let observer: IntersectionObserver | null = null
 onMounted(() => {
+  isTouch.value = window.matchMedia("(pointer: coarse)").matches
+
   observer = new IntersectionObserver(
     (entries) => entries.forEach((e) => {
       if (e.isIntersecting) {
@@ -48,7 +53,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="relative w-full overflow-y-scroll snap-y snap-mandatory">
+  <div class="relative w-full h-full overflow-y-scroll snap-y snap-mandatory">
     <Background class="fixed inset-0 z-0" />
     <section
       v-for="(s, i) in sections"
@@ -59,6 +64,7 @@ useSeoMeta({
     >
       <!-- https://canvasui.dev/docs/components/liquid?force=1.4&radius=0.6&curl=1.9&pressureIterations=5&intensity=3&distortion=0.45&color=ffffff -->
       <Liquid
+        v-if="!isTouch"
         style="width: 100%; height: 100%"
         class="z-10"
         :force="1.4"
@@ -77,11 +83,13 @@ useSeoMeta({
         :rainbow="false"
       />
 
-      <div class="absolute inset-0 z-20 flex items-center text-white mix-blend-difference justify-center px-6 md:px-16">
+      <!-- pl-20 : marge pour ne pas passer sous la barre de navigation latérale sur téléphone.
+           overflow-y-auto + my-auto sur les enfants : le texte reste centré s'il tient, et défile s'il est trop long -->
+      <div class="absolute inset-0 z-20 flex text-white mix-blend-difference pl-20 pr-6 py-16 md:px-16 overflow-y-auto">
 
         <div
           v-if="BIOGRAPHY[i].type === 'presentation'"
-          class="max-w-5xl mx-auto w-full pointer-events-none"
+          class="max-w-5xl mx-auto my-auto w-full pointer-events-none"
         >
           <p v-for="(paragraph, j) in BIOGRAPHY[i].texte" :key="j" class="mb-4">
             {{ paragraph }}
@@ -128,7 +136,7 @@ useSeoMeta({
 
         <div
           v-else-if="BIOGRAPHY[i].type === 'skills-horizontal'"
-          class="max-w-5xl mx-auto w-full flex flex-col gap-8 py-8 pointer-events-none"
+          class="max-w-5xl mx-auto my-auto w-full flex flex-col gap-8 py-8 pointer-events-none"
         >
           <div v-for="(group, g) in BIOGRAPHY[i].texte" :key="g">
             <p
@@ -153,7 +161,7 @@ useSeoMeta({
 
         <div
           v-else-if="BIOGRAPHY[i].type === 'devices'"
-          class="max-w-5xl mx-auto w-full grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 pointer-events-auto"
+          class="max-w-5xl mx-auto my-auto w-full grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 pointer-events-auto"
         >
           <div
             v-for="(device, j) in BIOGRAPHY[i].texte"

@@ -14,6 +14,8 @@ export interface HexFloatOptions {
   float?: number;
   /** Speed of the floating motion. 1 is normal speed. */
   speed?: number;
+  /** Maximum frames per second of the animation. 0 = no cap (display refresh rate). */
+  maxFps?: number;
   /** Intensity of the specular glints on rims and tile faces (0 to 2). */
   shine?: number;
   /** How strongly tiles rise along the edges of the fluid reading window (0 to 1). */
@@ -62,6 +64,7 @@ const DEFAULTS: Required<HexFloatOptions> = {
   perspective: 0.5,
   float: 0,
   speed: 1,
+  maxFps: 0,
   shine: 0.5,
   lift: 0.1,
   radius: 1200,
@@ -1273,6 +1276,7 @@ export function createHexFloat(
 
   let raf = 0;
   let lastTime = performance.now();
+  let lastFrameAt = 0;
   let destroyed = false;
   let running = false;
   let visible = true;
@@ -1295,6 +1299,13 @@ export function createHexFloat(
       running = false;
       return;
     }
+    // Limite de cadence (maxFps) : on saute les frames trop rapprochées.
+    // La marge de 1 ms évite de perdre une frame à cause de la gigue du rAF.
+    if (config.maxFps > 0 && now - lastFrameAt < 1000 / config.maxFps - 1) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastFrameAt = now;
     const delta = Math.min(Math.max((now - lastTime) / 1000, 0), 1 / 30);
     lastTime = now;
     if (!reducedMotion) {

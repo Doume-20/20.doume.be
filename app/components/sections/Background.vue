@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, onMounted } from "vue"
 import HexFloat from "@/components/canvasui/HexFloat.vue"
 
 withDefaults(
@@ -9,6 +10,14 @@ withDefaults(
     color: () => [0.6431, 0.7294, 0.7255],
   }
 )
+
+// Sur écran tactile, l'animation reste active mais limitée à 24 fps :
+// un canvas plein écran à 60 fps fait ramer et chauffer les téléphones.
+// Le premier rendu se fait tout de suite, la cadence est ensuite réduite.
+const isTouch = ref(false)
+onMounted(() => {
+  isTouch.value = window.matchMedia("(pointer: coarse)").matches
+})
 </script>
 
 <template>
@@ -23,6 +32,7 @@ withDefaults(
         :perspective="0.1"
         :float="0.18"
         :speed="1"
+        :max-fps="isTouch ? 24 : 0"
         :shine="1"
         :lift="0.2"
         :radius="360"

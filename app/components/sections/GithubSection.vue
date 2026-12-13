@@ -1,54 +1,24 @@
 <script setup lang="ts">
-import { ref } from "vue"
+import { ref, computed } from "vue"
 import { GitCommitHorizontal, FolderGit2, Clock } from "@lucide/vue"
 // import DecryptReveal from "@/components/canvasui/DecryptReveal.vue"
 import FlameWrap from "@/components/canvasui/FlameWrap.vue"
 import StreakStatsBar from "@/components/sections/StreakStatsBar.vue"
 import RepoCard from "@/components/sections/RepoCard.vue"
-import AddRepoInput from "@/components/sections/AddRepoInput.vue"
-import { GITHUB_USERNAME, FEATURED_REPOS } from "@/config/site"
-import { fetchGithubRepo, type GithubRepoInfo } from "@/composables/useGithubRepo"
-import { fetchAllPublicRepos } from "@/composables/getGithubRepos"
+import { GITHUB_USERNAME } from "@/config/site"
+import type { GithubRepoInfo } from "@/composables/useGithubRepo"
+import type { GithubPayload } from "../../../server/api/github.get"
 import Background from "./Background.vue"
 
 const DECRYPT_CHARSET = Array.from({ length: 95 }, (_, i) =>
   String.fromCharCode(32 + i)
 ).join("")
 
-const { stats, pending } = await useGithubStats(GITHUB_USERNAME)
+// Données rendues côté serveur, mises à jour toutes les heures (voir server/api/github.get.ts)
+const { data: payload } = await useFetch<GithubPayload>("/api/github")
+const stats = computed(() => payload.value?.stats ?? null)
 
-const repos = ref<GithubRepoInfo[]>([])
-const reposLoading = ref(FEATURED_REPOS.length === 0)
-const repoErrors = ref<string[]>([])
-
-async function loadRepo(input: string) {
-  try {
-    const repo = await fetchGithubRepo(input)
-    if (!repos.value.some((r) => r.fullName === repo.fullName)) {
-      repos.value.unshift(repo)
-    }
-  } catch {
-    repoErrors.value.push(`Impossible de récupérer "${input}"`)
-    setTimeout(() => repoErrors.value.shift(), 3000)
-  }
-}
-
-if (FEATURED_REPOS.length) {
-  for (const slug of FEATURED_REPOS) {
-    loadRepo(slug)
-  }
-} else {
-  fetchAllPublicRepos(GITHUB_USERNAME)
-    .then((all) => {
-      repos.value = all
-    })
-    .catch(() => {
-      repoErrors.value.push("Impossible de récupérer tes repos publics")
-    })
-    .finally(() => {
-      reposLoading.value = false
-    })
-}
+const repos = ref<GithubRepoInfo[]>(payload.value?.repos ?? [])
 
 function formatDate(d: string | null) {
   if (!d) return "—"
@@ -112,7 +82,7 @@ function formatDate(d: string | null) {
             </a>
 
             <div
-              v-if="!pending"
+              v-if="stats"
               class="grid grid-cols-3 gap-6 md:gap-10 text-center"
             >
               <div class="flex flex-col items-center gap-1">
@@ -159,15 +129,9 @@ function formatDate(d: string | null) {
       <div class="max-w-5xl mx-auto w-full flex-1 min-h-64 flex flex-col">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <h3 class="text-2xl font-semibold text-white">Projets</h3>
-          <AddRepoInput @add="loadRepo" />
         </div>
 
-        <p v-for="(err, i) in repoErrors" :key="i" class="text-red-400 text-xs mb-2">
-          {{ err }}
-        </p>
-
-        <p v-if="reposLoading" class="text-white/40 text-sm">Chargement des repos...</p>
-        <div v-else-if="repos.length" class="min-h-0 overflow-y-auto p-1 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-if="repos.length" class="min-h-0 overflow-y-auto p-1 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <RepoCard v-for="repo in repos" :key="repo.fullName" :repo="repo" />
         </div>
         <p v-else class="text-white/40 text-sm">Aucun repo pour le moment.</p>

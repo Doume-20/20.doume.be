@@ -51,7 +51,7 @@ const status = props.error.status ?? 500
       <Background />
       <div class="flex overflow-hidden justify-center items-center h-full relative">
         <div class="absolute z-10">
-          <div class="p-40">
+          <div class="p-6 md:p-40">
             <h2 class="text-[clamp(3.5rem,12vw,9rem)] font-bold tracking-tight text-center text-white select-none">
               {{ status }}{{MESSAGES[status] ? ": " : ""}}<br/>{{ MESSAGES[status] }}
             </h2>

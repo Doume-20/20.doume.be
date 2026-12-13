@@ -8,8 +8,8 @@ const GithubIcon = () => h(BrandIcons, { name: "github" })
 const DiscordIcon = () => h(BrandIcons, { name: "discord" })
 
 export const DISCORD_ID = "784483333149163540"
-export const GITHUB_USERNAME = "Doume-20"
-export const GITHUB_ORG = "NowYouKnow-nYk"
+import { GITHUB_USERNAME, GITHUB_ORG, FEATURED_REPOS } from "#shared/github"
+export { GITHUB_USERNAME, GITHUB_ORG, FEATURED_REPOS }
 export const SUBDOMAIN = "20"
 export const DOMAIN = "doume.be"
 export const EMAIL = `20@${DOMAIN}`
@@ -125,7 +125,4 @@ export const BIOGRAPHY: Biography = [
   },
 ]
 
-export const FEATURED_REPOS: string[] = [
-  `${GITHUB_USERNAME}/${SUBDOMAIN}.${DOMAIN}`,
-  `${GITHUB_ORG}/ykw.doume.be`,
-] 
+ 
